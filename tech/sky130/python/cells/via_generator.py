@@ -121,9 +121,6 @@ def via_stack (
 
     elif base_layer == poly_layer :
         con_enc = (0.05,0.08)
-        npc_enc = 0.01 
-        npc = c.add_ref(gf.components.rectangle(size=(x_range[1]-x_range[0]+2*npc_enc, y_range[1]-y_range[0]+2*npc_enc),layer=npc_layer))
-        npc.move((x_range[0]-npc_enc, y_range[0]-npc_enc))
         
     else : 
         pass 
@@ -157,6 +154,15 @@ def via_stack (
     if metal_level >= 0 :
         licon_gen = via_generator(x_range=x_range,y_range=y_range,via_size=licon_size,via_enclosure=con_enc,via_layer=licon_layer,via_spacing=con_spacing)
         licon = c.add_ref(licon_gen)
+
+        if base_layer == poly_layer :
+            # npc covers the poly pad and encloses every poly licon by 0.1 um (licon.15)
+            npc_pad_enc = 0.01
+            npc_licon_enc = 0.1
+            npc_x = (min(x_range[0]-npc_pad_enc, licon.xmin-npc_licon_enc), max(x_range[1]+npc_pad_enc, licon.xmax+npc_licon_enc))
+            npc_y = (min(y_range[0]-npc_pad_enc, licon.ymin-npc_licon_enc), max(y_range[1]+npc_pad_enc, licon.ymax+npc_licon_enc))
+            npc = c.add_ref(gf.components.rectangle(size=(npc_x[1]-npc_x[0], npc_y[1]-npc_y[0]),layer=npc_layer))
+            npc.move((npc_x[0], npc_y[0]))
                 
 
         li = c.add_ref(gf.components.rectangle(size=(licon.xmax-licon.xmin+(2*li_enc[0]),licon.ymax-licon.ymin+(2*li_enc[1])),layer=li_layer))
